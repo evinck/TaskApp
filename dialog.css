@@ -1,0 +1,72 @@
+.task-dialog {
+  --td-ink: #252b26;
+  --td-line: #d9dbd2;
+  --td-muted: #62685f;
+  box-sizing: border-box;
+  width: min(540px, calc(100vw - 28px));
+  max-height: min(88dvh, 860px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #b8bbaf;
+  border-radius: 18px;
+  background: #fcfcf8;
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 22px 85px #151e2433;
+}
+.task-dialog::backdrop { background: rgb(26 32 29 / 38%); backdrop-filter: blur(3px); }
+.task-dialog form { display: flex; flex-direction: column; max-height: inherit; }
+.task-dialog button, .task-dialog input, .task-dialog select, .task-dialog textarea { font: inherit; }
+.task-dialog button { cursor: pointer; }
+.task-dialog :focus-visible { outline: 2px solid #4f5940; outline-offset: 3px; }
+.td-header, .td-actions { display: flex; align-items: center; padding: 20px 25px; gap: 10px; }
+.td-header { justify-content: space-between; border-bottom: 1px solid var(--td-line); }
+.td-header h2 { font-size: 24px; line-height: 1.2; font-weight: 600; margin: 0; letter-spacing: -.04em; }
+.td-header p { color: var(--td-muted); font-size: 12px; margin: 4px 0 0; }
+.td-icon { width: 30px; height: 30px; flex: none; display: grid; place-content: center; color: var(--td-muted); border: 0; background: transparent; border-radius: 50%; padding: 0; }
+.task-dialog .td-icon { font-size: 24px; font-weight: 400; line-height: 1; }
+.td-icon:hover { background: #eaede5; }
+.td-body { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 15px; padding: 20px 25px; }
+.td-field { display: grid; gap: 5px; min-width: 0; }
+.td-field > span, .task-dialog legend { font-size: 13px; font-weight: 600; letter-spacing: 0; }
+.task-dialog input:not([type]), .task-dialog input[type=text], .task-dialog input[type=datetime-local], .task-dialog select, .task-dialog textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--td-line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--td-ink);
+  padding: 8px 10px;
+}
+.task-dialog textarea { resize: vertical; min-height: 56px; }
+.task-dialog fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+.task-dialog legend { margin: 0 0 6px; padding: 0; }
+.td-pair { display: grid; grid-template-columns: .85fr 1.15fr; gap: 12px; }
+.td-step { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.task-dialog input[type=checkbox], .task-dialog input[type=range] { accent-color: #405041; }
+.td-step input[type=checkbox] { width: 16px; height: 16px; flex-shrink: 0; margin: 0; }
+.td-checked { text-decoration: line-through; }
+.td-add { border: 1px dashed #b8beaf; border-radius: 7px; background: transparent; color: #434b40; padding: 6px 11px; }
+.td-add:hover, .td-cancel:hover { background: #edf0e8; }
+.td-range-heading { display: flex; align-items: center; justify-content: space-between; }
+.td-range-heading output { color: var(--td-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.td-field input[type=range] { width: 100%; margin: 4px 0; }
+.td-palette { display: flex; gap: 10px; flex-wrap: wrap; }
+.td-palette label { position: relative; cursor: pointer; }
+.td-palette input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.td-palette span { display: grid; place-items: center; height: 29px; width: 29px; border: 1px solid #0001; border-radius: 50%; }
+.td-palette input:checked + span, .td-palette input:focus-visible + span { outline: 2px solid #53604c; outline-offset: 2px; }
+.td-actions { padding-block: 15px; justify-content: flex-end; border-top: 1px solid var(--td-line); }
+.td-actions button { padding: 9px 16px; border-radius: 8px; font-weight: 600; }
+.td-cancel { color: var(--td-ink); border: 1px solid var(--td-line); background: transparent; }
+.td-save { color: white; background: #303b32; border: 1px solid #303b32; }
+.td-save:hover { background: #202c23; }
+.td-error { color: #933c35; font-size: 13px; margin: 0; }
+@media (max-width: 480px) {
+  .td-pair { grid-template-columns: 1fr; }
+  .td-body, .td-header, .td-actions { padding-inline: 15px; }
+}
