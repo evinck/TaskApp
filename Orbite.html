@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f6f7f4" />
-    <title>Orbite — Tableau de tâches</title>
+    <title>Orbite — Task board</title>
   <style>
 .task-dialog {
   --td-ink: #252b26;
@@ -80,7 +80,7 @@
 }
 
 :root {
-  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: Futura, "Century Gothic", "Avenir Next", sans-serif;
   color: #282a27;
   background: #f7f7f2;
   font-synthesis: none;
@@ -101,16 +101,18 @@ button:focus-visible { outline: 3px solid #393e77; outline-offset: 3px; }
 .sound:hover, .tool:hover { background: #eaece2; }
 .muted { color: #6d6f65; }
 main { max-width: 2000px; margin: 0 auto; }
-.intro { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 32px 0 26px; }
+.intro { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 23px 0 20px; }
 .date, .local, .orb-age, .lane-count, .count { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace; }
 .date { display:flex; align-items:center; gap:8px; color:#666b60; font-size:10px; letter-spacing:.08em; text-transform:uppercase; font-weight:550; }
-h1 { margin:8px 0 6px; font-family: "Hedvig Letters Serif",Georgia,serif; font-size:clamp(40px,4vw,64px); line-height:1.03; letter-spacing:-.056em; font-weight:400; }
-.summary { margin:0; color:#62675e; font-size:13px; }
+.summary { margin:6px 0 0; color:#62675e; font-size:13px; }
 .summary span { margin:0 5px; color:#878c81; }
 .new { color:#fff; background:#31372f; border:1px solid #31372f; padding:11px 16px; font-size:13px; box-shadow:0 2px 2px #30372c12; }
 .new:hover { background:#47503e; }
-.board { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.22fr) minmax(0,.92fr); gap:14px; height:clamp(410px,calc(100dvh - 284px),840px); }
-.board.folded { grid-template-columns:minmax(0,1fr) minmax(0,2.22fr) 62px; }
+.board { display:grid; grid-template-columns:var(--ideas-width,minmax(0,1fr)) minmax(0,2.22fr) var(--done-width,minmax(0,.92fr)); gap:14px; height:clamp(410px,calc(100dvh - 198px),840px); }
+.board.folded { --done-width:62px; }
+.board.ideas-folded { --ideas-width:62px; }
+.ideas .ideas-toggle { margin-left:0; transform:rotate(180deg); }
+.ideas-folded .ideas .ideas-toggle { transform:none; }
 .panel { --accent:#777090; --tint:#eeeaf7; min-width:0; background:#fcfcf8; border:1px solid #d4d7cc; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
 .active-panel { --accent:#916b34; --tint:#f7ebd6; }
 .completed { --accent:#55705b; --tint:#e2ecdf; }
@@ -143,7 +145,7 @@ h1 { margin:8px 0 6px; font-family: "Hedvig Letters Serif",Georgia,serif; font-s
   position:relative; border:1px solid var(--edge); background:radial-gradient(ellipse at 30% 20%,color-mix(in srgb,var(--tone),white 25%) 0%, var(--tone) 68%,color-mix(in srgb,var(--tone),var(--edge) 22%) 100%);
   box-shadow:inset 0 1px 1px #ffffffa1,0 3px 5px -3px #34383339;
   user-select:none; -webkit-user-select:none; touch-action:none;
-  animation:drift 7.5s ease-in-out infinite alternate; animation-delay:var(--delay); cursor:grab;
+  animation:drift 5s ease-in-out infinite alternate; animation-delay:var(--delay); cursor:grab;
 }
 .orb-face::before { content:""; position:absolute; inset:3px; border-radius:50%; border:1px solid #ffffff49; pointer-events:none; }
 .orb.working .orb-face, .orb.waiting .orb-face { --tone:var(--bubble); filter:saturate(1.45); }
@@ -155,14 +157,14 @@ h1 { margin:8px 0 6px; font-family: "Hedvig Letters Serif",Georgia,serif; font-s
 .orb-age { font-size:10px; opacity:.83; }
 .orb-alert { font-size:9px; color:#782a22; font-weight:650; }
 .orb-check { display:grid; place-items:center; border-radius:50%; border:1px solid #4f685585; width:16px; height:16px; font-size:10px; font-weight:bold; }
-@keyframes drift { from { transform:translate(-1px,-2px); } to { transform:translate(2px,3px); } }
+@keyframes drift { 0% { transform:translate(-5px,-6px); } 50% { transform:translate(2px,-1px); } 100% { transform:translate(5px,7px); } }
 .lifted { opacity:.26; }
 .over { box-shadow:inset 0 0 0 2px #788285; background-color:#edefe2 !important; }
 .drag-ghost { position:fixed; z-index:5; pointer-events:none; transform:translate(-50%,-50%) rotate(-3deg); box-shadow:0 8px 24px #30332c45; padding:8px; font-size:14px; font-weight:650; opacity:.94; border:1px solid #5556; }
 .empty { position:absolute; inset:25px 0 auto; text-align:center; color:#72786c; font-size:12px; }
-.folded .completed .panel-head { flex-direction:column; height:100%; padding:16px 5px; gap:14px; }
-.folded .completed h2 { writing-mode:vertical-rl; }
-.folded .completed .tool { margin:0; order:-1; transform:rotate(180deg); }
+.ideas-folded .ideas .panel-head, .folded .completed .panel-head { flex-direction:column; height:100%; padding:16px 5px; gap:14px; }
+.ideas-folded .ideas h2, .folded .completed h2 { writing-mode:vertical-rl; }
+.ideas-folded .ideas .tool, .folded .completed .tool { margin:0; order:-1; transform:rotate(180deg); }
 main > footer, .legend, .legend span, .local { display:flex; align-items:center; }
 main > footer { margin:16px 1px 20px; justify-content:space-between; gap:12px; color:#676b61; font-size:11px; }
 .legend { gap:22px; flex-wrap:wrap; }
@@ -180,8 +182,11 @@ main > footer { margin:16px 1px 20px; justify-content:space-between; gap:12px; c
 .burst { position:absolute; left:30px; top:10px; pointer-events:none; }
 .burst i { position:absolute; width:4px; height:8px; border-radius:3px; background:var(--ink); animation:ray .95s ease-out 2 both; }
 @keyframes ray { from { transform:rotate(var(--ray)) translateY(-4px); opacity:1; } to { transform:rotate(var(--ray)) translateY(-88px); opacity:0; } }
+@media(min-width:651px) and (max-width:1080px) {
+  .ideas .panel-head, .completed .panel-head { flex-wrap:wrap; }
+}
 @media(max-width:850px) {
-  .board { gap:8px; grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,.85fr); }
+  .board { gap:8px; grid-template-columns:var(--ideas-width,minmax(0,1fr)) minmax(0,2fr) var(--done-width,minmax(0,.85fr)); }
   .panel-head { gap:6px; padding-inline:9px; }
   .subhead { padding-inline:10px; }
 }
@@ -191,7 +196,7 @@ main > footer { margin:16px 1px 20px; justify-content:space-between; gap:12px; c
   .board, .board.folded { display:flex; overflow-x:auto; scroll-snap-type:x proximity; height:clamp(390px,calc(100dvh - 246px),760px); }
   .panel { flex:0 0 68vw; scroll-snap-align:start; }
   .active-panel { flex-basis:87vw; }
-  .folded .completed { flex-basis:62px; }
+  .ideas-folded .ideas, .folded .completed { flex-basis:62px; }
   main > footer { align-items:flex-start; }
   .legend { gap:5px; flex-direction:column; align-items:flex-start; }
   .local { white-space:nowrap; }
@@ -604,7 +609,7 @@ exports.palette = ['#baaddf', '#a5cfbc', '#e6bda9', '#a9c8df', '#e3d39a', '#d8b4
 const hour = 60 * 60 * 1000;
 const day = 24 * hour;
 function age(task, now) {
-    return `${Math.max(0, Math.floor((now - task.createdAt) / day))} j`;
+    return `${Math.max(0, Math.floor((now - task.createdAt) / day))}d`;
 }
 function diameter(importance) {
     // Interpolate area so equal changes in importance add the same visible area.
@@ -617,17 +622,17 @@ function urgency(task, now) {
     }
     const remaining = task.deadline - now;
     if (remaining <= 0) {
-        return { level: 1, label: remaining === 0 ? 'à échéance' : 'en retard' };
+        return { level: 1, label: remaining === 0 ? 'Due now' : 'Overdue' };
     }
     const interval = task.deadline - task.createdAt;
     if (remaining * 10 > interval)
         return { level: 0, label: '' };
     const level = 1 - 0.7 * (remaining * 10 / interval);
     if (remaining >= day)
-        return { level, label: `dans ${Math.ceil(remaining / day)} j` };
+        return { level, label: `Due in ${Math.ceil(remaining / day)}d` };
     if (remaining >= hour)
-        return { level, label: `dans ${Math.ceil(remaining / hour)} h` };
-    return { level, label: `dans ${Math.ceil(remaining / 60000)} min` };
+        return { level, label: `Due in ${Math.ceil(remaining / hour)} h` };
+    return { level, label: `Due in ${Math.ceil(remaining / 60000)} min` };
 }
 const examples = {
     maybe: [
@@ -690,12 +695,12 @@ const jsx_runtime_1 = require("react/jsx-runtime");
 const react_1 = require("react");
 const model_1 = require("./model");
 require("./dialog.css");
-const colorNames = ['Lavande', 'Menthe', 'Pêche', 'Ciel', 'Sable', 'Rose'];
+const colorNames = ['Lavender', 'Mint', 'Peach', 'Sky blue', 'Sand', 'Pink'];
 const statusOptions = [
-    ['maybe', 'En réflexion'],
-    ['working', 'En cours'],
-    ['waiting', 'En attente'],
-    ['done', 'Terminé'],
+    ['maybe', 'Maybe/New'],
+    ['working', 'Working'],
+    ['waiting', 'Waiting'],
+    ['done', 'Completed'],
 ];
 function newTask() {
     return {
@@ -752,8 +757,13 @@ function TaskDialog({ task, onSave, onClose }) {
     function save(event) {
         event.preventDefault();
         if (!draft.title.trim()) {
-            setError('Donne un titre à la tâche.');
+            setError('Enter a task title.');
             titleRef.current?.focus();
+            return;
+        }
+        if (deadlineRef.current?.validity.badInput) {
+            setError('Enter a complete date and time.');
+            deadlineRef.current.focus();
             return;
         }
         const createdAt = task?.createdAt ?? Date.now();
@@ -762,7 +772,7 @@ function TaskDialog({ task, onSave, onClose }) {
             ? task?.deadline ?? null
             : deadline ? new Date(deadline).getTime() : null;
         if (deadlineAt !== null && (!Number.isFinite(deadlineAt) || deadlineAt <= createdAt)) {
-            setError('Choisis une échéance postérieure à la création de la tâche.');
+            setError('Choose a deadline after the task’s creation time.');
             deadlineRef.current?.focus();
             return;
         }
@@ -775,11 +785,11 @@ function TaskDialog({ task, onSave, onClose }) {
             deadline: deadlineAt,
         });
     }
-    return ((0, jsx_runtime_1.jsx)("dialog", { className: "task-dialog", ref: dialogRef, "aria-labelledby": "task-dialog-heading", onCancel: event => { event.preventDefault(); onClose(); }, children: (0, jsx_runtime_1.jsxs)("form", { onSubmit: save, onChange: () => { if (error)
-                setError(''); }, children: [(0, jsx_runtime_1.jsxs)("header", { className: "td-header", children: [(0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("h2", { id: "task-dialog-heading", children: task ? 'Modifier la tâche' : 'Nouvelle tâche' }), task && (0, jsx_runtime_1.jsxs)("p", { children: ["Cr\u00E9\u00E9e le ", new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' }).format(task.createdAt)] })] }), (0, jsx_runtime_1.jsx)("button", { className: "td-icon", type: "button", "aria-label": "Fermer la fiche", onClick: onClose, children: "\u00D7" })] }), (0, jsx_runtime_1.jsxs)("div", { className: "td-body", children: [(0, jsx_runtime_1.jsxs)("label", { className: "td-field", children: [(0, jsx_runtime_1.jsx)("span", { children: "Titre" }), (0, jsx_runtime_1.jsx)("input", { ref: titleRef, required: true, value: draft.title, onChange: e => setDraft({ ...draft, title: e.target.value }) })] }), (0, jsx_runtime_1.jsxs)("label", { className: "td-field", children: [(0, jsx_runtime_1.jsx)("span", { children: "Description" }), (0, jsx_runtime_1.jsx)("textarea", { rows: 2, value: draft.description, onChange: e => setDraft({ ...draft, description: e.target.value }) })] }), (0, jsx_runtime_1.jsxs)("fieldset", { className: "td-steps", children: [(0, jsx_runtime_1.jsx)("legend", { children: "\u00C9tapes" }), draft.steps.map((step, i) => ((0, jsx_runtime_1.jsxs)("div", { className: "td-step", children: [(0, jsx_runtime_1.jsx)("input", { type: "checkbox", checked: step.done, "aria-label": `Étape ${i + 1} terminée`, onChange: e => changeStep(step.id, { done: e.target.checked }) }), (0, jsx_runtime_1.jsx)("input", { type: "text", className: step.done ? 'td-checked' : '', "aria-label": `Libellé de l’étape ${i + 1}`, value: step.label, ref: node => { if (node)
+    return ((0, jsx_runtime_1.jsx)("dialog", { className: "task-dialog", ref: dialogRef, "aria-labelledby": "task-dialog-heading", onCancel: event => { event.preventDefault(); onClose(); }, children: (0, jsx_runtime_1.jsxs)("form", { noValidate: true, onSubmit: save, onChange: () => { if (error)
+                setError(''); }, children: [(0, jsx_runtime_1.jsxs)("header", { className: "td-header", children: [(0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("h2", { id: "task-dialog-heading", children: task ? 'Edit task' : 'New task' }), task && (0, jsx_runtime_1.jsxs)("p", { children: ["Created on ", new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' }).format(task.createdAt)] })] }), (0, jsx_runtime_1.jsx)("button", { className: "td-icon", type: "button", "aria-label": "Close task editor", onClick: onClose, children: "\u00D7" })] }), (0, jsx_runtime_1.jsxs)("div", { className: "td-body", children: [(0, jsx_runtime_1.jsxs)("label", { className: "td-field", children: [(0, jsx_runtime_1.jsx)("span", { children: "Title" }), (0, jsx_runtime_1.jsx)("input", { ref: titleRef, required: true, value: draft.title, onChange: e => setDraft({ ...draft, title: e.target.value }) })] }), (0, jsx_runtime_1.jsxs)("label", { className: "td-field", children: [(0, jsx_runtime_1.jsx)("span", { children: "Description" }), (0, jsx_runtime_1.jsx)("textarea", { rows: 2, value: draft.description, onChange: e => setDraft({ ...draft, description: e.target.value }) })] }), (0, jsx_runtime_1.jsxs)("fieldset", { className: "td-steps", children: [(0, jsx_runtime_1.jsx)("legend", { children: "Steps" }), draft.steps.map((step, i) => ((0, jsx_runtime_1.jsxs)("div", { className: "td-step", children: [(0, jsx_runtime_1.jsx)("input", { type: "checkbox", checked: step.done, "aria-label": `Step ${i + 1} complete`, onChange: e => changeStep(step.id, { done: e.target.checked }) }), (0, jsx_runtime_1.jsx)("input", { type: "text", className: step.done ? 'td-checked' : '', "aria-label": `Step ${i + 1} label`, value: step.label, ref: node => { if (node)
                                                 stepInputs.current.set(step.id, node);
                                             else
-                                                stepInputs.current.delete(step.id); }, onChange: e => changeStep(step.id, { label: e.target.value }) }), (0, jsx_runtime_1.jsx)("button", { className: "td-icon", type: "button", "aria-label": `Retirer l’étape ${i + 1}`, onClick: () => setDraft({ ...draft, steps: draft.steps.filter(s => s.id !== step.id) }), children: "\u00D7" })] }, step.id))), (0, jsx_runtime_1.jsxs)("button", { className: "td-add", type: "button", onClick: addStep, children: [(0, jsx_runtime_1.jsx)("span", { "aria-hidden": "true", children: "+" }), " Ajouter une \u00E9tape"] })] }), (0, jsx_runtime_1.jsxs)("div", { className: "td-pair", children: [(0, jsx_runtime_1.jsxs)("label", { className: "td-field", children: [(0, jsx_runtime_1.jsx)("span", { children: "\u00C9tat" }), (0, jsx_runtime_1.jsx)("select", { disabled: !task, value: draft.status, onChange: e => setDraft({ ...draft, status: e.target.value }), children: statusOptions.map(([value, label]) => (0, jsx_runtime_1.jsx)("option", { value: value, children: label }, value)) })] }), (0, jsx_runtime_1.jsxs)("label", { className: "td-field", children: [(0, jsx_runtime_1.jsx)("span", { children: "\u00C9ch\u00E9ance" }), (0, jsx_runtime_1.jsx)("input", { ref: deadlineRef, type: "datetime-local", value: deadline, onChange: e => setDeadline(e.target.value) })] })] }), (0, jsx_runtime_1.jsxs)("label", { className: "td-field", children: [(0, jsx_runtime_1.jsxs)("span", { className: "td-range-heading", children: ["Importance ", (0, jsx_runtime_1.jsxs)("output", { children: [draft.importance, " / 100"] })] }), (0, jsx_runtime_1.jsx)("input", { type: "range", min: "0", max: "100", value: draft.importance, onChange: e => setDraft({ ...draft, importance: Number(e.target.value) }) })] }), (0, jsx_runtime_1.jsxs)("fieldset", { children: [(0, jsx_runtime_1.jsx)("legend", { children: "Couleur de la bulle" }), (0, jsx_runtime_1.jsx)("div", { className: "td-palette", children: model_1.palette.map((color, index) => ((0, jsx_runtime_1.jsxs)("label", { title: colorNames[index], children: [(0, jsx_runtime_1.jsx)("input", { type: "radio", "aria-label": colorNames[index], name: "task-color", checked: draft.color === color, onChange: () => setDraft({ ...draft, color }) }), (0, jsx_runtime_1.jsx)("span", { style: { backgroundColor: color }, "aria-hidden": "true", children: draft.color === color ? '✓' : '' })] }, color))) })] }), error && (0, jsx_runtime_1.jsx)("p", { className: "td-error", role: "alert", children: error })] }), (0, jsx_runtime_1.jsxs)("footer", { className: "td-actions", children: [(0, jsx_runtime_1.jsx)("button", { className: "td-cancel", type: "button", onClick: onClose, children: "Annuler" }), (0, jsx_runtime_1.jsx)("button", { className: "td-save", type: "submit", children: task ? 'Enregistrer' : 'Créer la tâche' })] })] }) }));
+                                                stepInputs.current.delete(step.id); }, onChange: e => changeStep(step.id, { label: e.target.value }) }), (0, jsx_runtime_1.jsx)("button", { className: "td-icon", type: "button", "aria-label": `Remove step ${i + 1}`, onClick: () => setDraft({ ...draft, steps: draft.steps.filter(s => s.id !== step.id) }), children: "\u00D7" })] }, step.id))), (0, jsx_runtime_1.jsxs)("button", { className: "td-add", type: "button", onClick: addStep, children: [(0, jsx_runtime_1.jsx)("span", { "aria-hidden": "true", children: "+" }), " Add a step"] })] }), (0, jsx_runtime_1.jsxs)("div", { className: "td-pair", children: [(0, jsx_runtime_1.jsxs)("label", { className: "td-field", children: [(0, jsx_runtime_1.jsx)("span", { children: "Status" }), (0, jsx_runtime_1.jsx)("select", { disabled: !task, value: draft.status, onChange: e => setDraft({ ...draft, status: e.target.value }), children: statusOptions.map(([value, label]) => (0, jsx_runtime_1.jsx)("option", { value: value, children: label }, value)) })] }), (0, jsx_runtime_1.jsxs)("label", { className: "td-field", children: [(0, jsx_runtime_1.jsx)("span", { children: "Deadline" }), (0, jsx_runtime_1.jsx)("input", { ref: deadlineRef, type: "datetime-local", value: deadline, onChange: e => setDeadline(e.target.value) })] })] }), (0, jsx_runtime_1.jsxs)("label", { className: "td-field", children: [(0, jsx_runtime_1.jsxs)("span", { className: "td-range-heading", children: ["Importance ", (0, jsx_runtime_1.jsxs)("output", { children: [draft.importance, " / 100"] })] }), (0, jsx_runtime_1.jsx)("input", { type: "range", min: "0", max: "100", value: draft.importance, onChange: e => setDraft({ ...draft, importance: Number(e.target.value) }) })] }), (0, jsx_runtime_1.jsxs)("fieldset", { children: [(0, jsx_runtime_1.jsx)("legend", { children: "Bubble color" }), (0, jsx_runtime_1.jsx)("div", { className: "td-palette", children: model_1.palette.map((color, index) => ((0, jsx_runtime_1.jsxs)("label", { title: colorNames[index], children: [(0, jsx_runtime_1.jsx)("input", { type: "radio", "aria-label": colorNames[index], name: "task-color", checked: draft.color === color, onChange: () => setDraft({ ...draft, color }) }), (0, jsx_runtime_1.jsx)("span", { style: { backgroundColor: color }, "aria-hidden": "true", children: draft.color === color ? '✓' : '' })] }, color))) })] }), error && (0, jsx_runtime_1.jsx)("p", { className: "td-error", role: "alert", children: error })] }), (0, jsx_runtime_1.jsxs)("footer", { className: "td-actions", children: [(0, jsx_runtime_1.jsx)("button", { className: "td-cancel", type: "button", onClick: onClose, children: "Cancel" }), (0, jsx_runtime_1.jsx)("button", { className: "td-save", type: "submit", children: task ? 'Save changes' : 'Create task' })] })] }) }));
 }
 
 },
@@ -905,6 +915,8 @@ const paths = {
     idea: (0, jsx_runtime_1.jsx)(jsx_runtime_1.Fragment, { children: (0, jsx_runtime_1.jsx)("path", { d: "M8.7 15.3a6 6 0 1 1 6.6 0c-1.1.8-1.2 1.7-1.2 2.7H10c0-1-.2-1.9-1.3-2.7ZM10 21h4" }) }),
     active: (0, jsx_runtime_1.jsx)("path", { d: "m13 2-9 12h7l-1 8 10-13h-8z" }),
     done: (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("circle", { cx: "12", cy: "12", r: "9" }), (0, jsx_runtime_1.jsx)("path", { d: "m8 12 2.6 2.6L16 9" })] }),
+    collapseSides: (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("rect", { x: "2", y: "4", width: "20", height: "16", rx: "3" }), (0, jsx_runtime_1.jsx)("path", { d: "m8 9-3 3 3 3m8-6 3 3-3 3" })] }),
+    expandSides: (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("rect", { x: "2", y: "4", width: "20", height: "16", rx: "3" }), (0, jsx_runtime_1.jsx)("path", { d: "m5 9 3 3-3 3m14-6-3 3 3 3" })] }),
     fold: (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("rect", { x: "3", y: "4", width: "18", height: "16", rx: "3" }), (0, jsx_runtime_1.jsx)("path", { d: "M15 4v16m-8-11 3 3-3 3" })] }),
     work: (0, jsx_runtime_1.jsx)(jsx_runtime_1.Fragment, { children: (0, jsx_runtime_1.jsx)("path", { d: "m4 16-1 5 5-1L20 8l-4-4zM13.5 6.5l4 4" }) }),
     wait: (0, jsx_runtime_1.jsx)(jsx_runtime_1.Fragment, { children: (0, jsx_runtime_1.jsx)("path", { d: "M6 3h12M6 21h12M7 4c0 5 1 5 5 8-4 3-5 3-5 8m10-16c0 5-1 5-5 8 4 3 5 3 5 8" }) }),
@@ -919,7 +931,7 @@ function Icon({ name, size = 18 }) {
 // Keep a little winding movement in the layout, while reserving room for each orbit.
 function place(tasks, width, height) {
     const spots = [];
-    const padding = 9;
+    const padding = 12;
     const anchors = [.28, .82, .15, .73, .43, .77, .26];
     const stagger = tasks.length <= 4 ? Math.min(120, Math.max(48, (height - 155) / tasks.length)) : 0;
     for (const [i, t] of tasks.entries()) {
@@ -934,7 +946,7 @@ function place(tasks, width, height) {
             const x = left + (right - left) * n / 22;
             let y = radius + padding + 9 + i * stagger;
             for (const s of previous) {
-                const distance = radius + s.d / 2 + 12;
+                const distance = radius + s.d / 2 + 20;
                 if (Math.abs(x - s.x) < distance) {
                     const dy = Math.sqrt(distance ** 2 - (x - s.x) ** 2);
                     if (y > s.y - dy - 0.01 && y < s.y + dy)
@@ -951,7 +963,55 @@ function place(tasks, width, height) {
     }
     return spots;
 }
-function Field({ status, tasks, now, drag, onOpen, onStart }) {
+// Place the held circle first. Each neighbour keeps its centre when possible;
+// otherwise choose the closest free point, including space below the viewport.
+function arrange(tasks, width, height, saved, held) {
+    const defaults = place(tasks, width, height);
+    const occupied = [];
+    const layout = {};
+    const order = tasks.map((task, index) => ({ task, index }));
+    if (held)
+        order.sort((a, b) => Number(b.task.id === held.id) - Number(a.task.id === held.id));
+    for (const { task, index } of order) {
+        const fallback = defaults[index], d = fallback.d, margin = d / 2 + 12;
+        const old = saved?.spots[task.id];
+        const preferred = held?.id === task.id ? held : old && saved ? { x: old.x * width / saved.width, y: old.y } : fallback;
+        const right = Math.max(margin, width - margin);
+        const x0 = Math.max(margin, Math.min(right, preferred.x));
+        const y0 = Math.max(margin, preferred.y);
+        let best = { x: x0, y: y0, d }, cost = Infinity;
+        const candidates = [x0, ...Array.from({ length: 41 }, (_, i) => margin + (right - margin) * i / 40)];
+        for (const x of candidates) {
+            if ((x - x0) ** 2 >= cost)
+                continue;
+            const intervals = occupied.flatMap(other => {
+                const gap = (other.d + d) / 2 + 20;
+                const square = gap ** 2 - (x - other.x) ** 2;
+                return square > 0 ? [[other.y - Math.sqrt(square), other.y + Math.sqrt(square)]] : [];
+            }).sort((a, b) => a[0] - b[0]);
+            let low = margin;
+            const consider = (y) => {
+                const score = (x - x0) ** 2 + (y - y0) ** 2;
+                if (score < cost) {
+                    cost = score;
+                    best = { x, y, d };
+                }
+            };
+            for (const [start, end] of intervals) {
+                if (start >= low)
+                    consider(Math.min(start, Math.max(low, y0)));
+                low = Math.max(low, end);
+            }
+            consider(Math.max(low, y0));
+            if (cost === 0)
+                break;
+        }
+        occupied.push(best);
+        layout[task.id] = best;
+    }
+    return layout;
+}
+function Field({ status, tasks, now, drag, saved, onOpen, onDoubleOpen, onStart }) {
     const surface = (0, react_1.useRef)(null);
     const [bounds, setBounds] = (0, react_1.useState)({ width: 0, height: 0 });
     (0, react_1.useLayoutEffect)(() => {
@@ -962,22 +1022,34 @@ function Field({ status, tasks, now, drag, onOpen, onStart }) {
         observer.observe(el);
         return () => observer.disconnect();
     }, []);
-    const spots = place(tasks, bounds.width, bounds.height);
-    const height = Math.max(0, ...spots.map(s => s.y + s.d / 2 + 12));
-    return (0, jsx_runtime_1.jsxs)("div", { ref: surface, "data-zone": status, className: 'field ' + (drag?.over === status ? 'over' : ''), role: "group", "aria-label": names[status], children: [bounds.width > 0 && (0, jsx_runtime_1.jsx)("div", { className: "field-content", style: { height }, children: tasks.map((t, i) => {
-                    const s = spots[i], alert = (0, model_1.urgency)(t, now);
+    const preview = drag?.over === status ? drag.layout : undefined;
+    const items = preview && drag && drag.task.status !== status ? [...tasks, drag.task] : tasks;
+    const spots = preview?.spots ?? arrange(tasks, bounds.width, bounds.height, saved);
+    const height = Math.max(0, ...Object.values(spots).map(s => s.y + s.d / 2 + 12));
+    return (0, jsx_runtime_1.jsxs)("div", { ref: surface, "data-zone": status, className: 'field ' + (drag?.over === status ? 'over' : ''), role: "group", "aria-label": names[status], children: [bounds.width > 0 && (0, jsx_runtime_1.jsx)("div", { className: "field-content", style: { height }, children: items.map((t, i) => {
+                    const s = spots[t.id], alert = (0, model_1.urgency)(t, now);
                     const style = { '--bubble': t.color, '--ring': alert.label ? 'hsl(4 74% ' + (70 - alert.level * 23) + '%)' : undefined, '--delay': (-i * 1.7) + 's',
                         width: s.d, height: s.d, left: s.x - s.d / 2, top: s.y - s.d / 2 };
-                    return (0, jsx_runtime_1.jsx)("div", { className: 'orb-slot ' + (drag?.id === t.id ? 'lifted' : ''), style: style, children: (0, jsx_runtime_1.jsx)("button", { className: 'orb ' + status + (alert.label ? ' urgent' : ''), "data-task": t.id, "aria-label": t.title + ', ' + names[status] + ', ' + (0, model_1.age)(t, now) + (alert.label ? ', ' + alert.label : ''), onPointerDown: e => onStart(e, t), onClick: () => onOpen(t), children: (0, jsx_runtime_1.jsxs)("span", { className: "orb-face", children: [status === 'done' && (0, jsx_runtime_1.jsx)("span", { className: "orb-check", children: "\u2713" }), (0, jsx_runtime_1.jsx)("span", { className: "orb-title", children: t.title }), (0, jsx_runtime_1.jsx)("span", { className: "orb-age", children: (0, model_1.age)(t, now) }), alert.label && (0, jsx_runtime_1.jsx)("span", { className: "orb-alert", children: alert.label })] }) }) }, t.id);
-                }) }), !tasks.length && (0, jsx_runtime_1.jsx)("div", { className: "empty", children: "Aucune t\u00E2che" })] });
+                    return (0, jsx_runtime_1.jsx)("div", { className: 'orb-slot ' + (drag?.task.id === t.id && !preview ? 'lifted' : ''), style: style, children: (0, jsx_runtime_1.jsx)("button", { className: 'orb ' + status + (alert.label ? ' urgent' : ''), "data-task": t.status === status ? t.id : undefined, title: "Double-click to edit", "aria-label": t.title + ', ' + names[status] + ', ' + (0, model_1.age)(t, now) + (alert.label ? ', ' + alert.label : ''), onPointerDown: e => onStart(e, t), onDoubleClick: () => onDoubleOpen(t), onClick: e => { if (e.detail === 0)
+                                onOpen(t); }, children: (0, jsx_runtime_1.jsxs)("span", { className: "orb-face", children: [status === 'done' && (0, jsx_runtime_1.jsx)("span", { className: "orb-check", children: "\u2713" }), (0, jsx_runtime_1.jsx)("span", { className: "orb-title", children: t.title }), (0, jsx_runtime_1.jsx)("span", { className: "orb-age", children: (0, model_1.age)(t, now) }), alert.label && (0, jsx_runtime_1.jsx)("span", { className: "orb-alert", children: alert.label })] }) }) }, t.id);
+                }) }), !items.length && (0, jsx_runtime_1.jsx)("div", { className: "empty", children: "No tasks" })] });
 }
-const names = { maybe: 'À évaluer', working: 'En cours', waiting: 'En attente', done: 'Terminées' };
+const names = { maybe: 'To evaluate', working: 'Working', waiting: 'Waiting', done: 'Finished' };
 function App() {
     const [tasks, setTasks] = (0, react_1.useState)(() => (0, model_1.makeDemo)(Date.now()));
     const [now, setNow] = (0, react_1.useState)(Date.now);
     const [editing, setEditing] = (0, react_1.useState)(undefined);
     const [sound, setSound] = (0, react_1.useState)(true), [folded, setFolded] = (0, react_1.useState)(false);
+    const [ideasFolded, setIdeasFolded] = (0, react_1.useState)(false);
+    const sidesVisible = !ideasFolded || !folded;
+    const sideAction = sidesVisible ? 'Collapse Maybe/New and Completed' : 'Expand Maybe/New and Completed';
+    function toggleSides() {
+        setIdeasFolded(sidesVisible);
+        setFolded(sidesVisible);
+    }
+    const ideasButton = (0, react_1.useRef)(null);
     const [drag, setDrag] = (0, react_1.useState)(null);
+    const [layouts, setLayouts] = (0, react_1.useState)({});
     const [celebration, setCelebration] = (0, react_1.useState)(null);
     const suppressClick = (0, react_1.useRef)(false);
     const cleanupDrag = (0, react_1.useRef)(() => { });
@@ -990,9 +1062,9 @@ function App() {
             return;
         const { task } = restoreFocus.current;
         restoreFocus.current = null;
-        const button = task && (task.status === 'done' && folded ? foldButton.current : document.querySelector('[data-task="' + CSS.escape(task.id) + '"]'));
+        const button = task && (task.status === 'done' && folded ? foldButton.current : task.status === 'maybe' && ideasFolded ? ideasButton.current : document.querySelector('[data-task="' + CSS.escape(task.id) + '"]'));
         (button || (origin.current?.isConnected && origin.current) || addButton.current)?.focus();
-    }, [editing, folded]);
+    }, [editing, folded, ideasFolded]);
     (0, react_1.useEffect)(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => { clearInterval(id); cleanupDrag.current(); }; }, []);
     (0, react_1.useEffect)(() => { if (!celebration)
         return; const id = setTimeout(() => setCelebration(null), 4500); return () => clearTimeout(id); }, [celebration]);
@@ -1009,8 +1081,6 @@ function App() {
         setNow(Date.now());
     }
     function open(task) {
-        if (suppressClick.current)
-            return;
         origin.current = document.activeElement;
         setEditing(task);
     }
@@ -1024,16 +1094,31 @@ function App() {
         cleanupDrag.current();
         suppressClick.current = false;
         const btn = e.currentTarget, id = e.pointerId, x = e.clientX, y = e.clientY;
+        const rect = btn.getBoundingClientRect();
+        const offset = { x: x - rect.left - rect.width / 2, y: y - rect.top - rect.height / 2 };
         let moving = false;
         btn.setPointerCapture(id);
         const zone = (x, y) => document.elementFromPoint(x, y)?.closest('[data-zone]')?.dataset.zone;
+        function previewAt(p) {
+            const over = zone(p.clientX, p.clientY) ?? null;
+            const result = { task, x: p.clientX, y: p.clientY, over };
+            const el = over && document.querySelector('.field[data-zone="' + over + '"]');
+            if (!el || !over)
+                return result;
+            const box = el.getBoundingClientRect();
+            const members = tasks.filter(t => t.status === over || t.id === task.id);
+            result.layout = { width: el.clientWidth, spots: arrange(members, el.clientWidth, el.clientHeight, layouts[over], {
+                    id: task.id, x: p.clientX - box.left - offset.x, y: p.clientY - box.top + el.scrollTop - offset.y
+                }) };
+            return result;
+        }
         const move = (p) => {
             if (p.pointerId !== id)
                 return;
             if (!moving && Math.hypot(p.clientX - x, p.clientY - y) < 6)
                 return;
             moving = true;
-            setDrag({ id: task.id, x: p.clientX, y: p.clientY, over: zone(p.clientX, p.clientY) ?? null });
+            setDrag(previewAt(p));
         };
         const clean = () => {
             btn.removeEventListener('pointermove', move);
@@ -1057,7 +1142,10 @@ function App() {
         const up = (p) => {
             if (p.pointerId !== id)
                 return;
-            const target = zone(p.clientX, p.clientY);
+            const drop = moving ? previewAt(p) : null;
+            const target = drop?.over;
+            if (target && drop?.layout)
+                setLayouts(previous => ({ ...previous, [target]: drop.layout }));
             clean();
             if (moving && target && target !== task.status)
                 apply({ ...task, status: target });
@@ -1072,10 +1160,11 @@ function App() {
     }
     const byStatus = (s) => tasks.filter(t => t.status === s);
     const count = (s) => byStatus(s).length;
-    const field = (s) => (0, jsx_runtime_1.jsx)(Field, { status: s, tasks: byStatus(s), now: now, drag: drag, onStart: start, onOpen: open });
-    const dragged = tasks.find(t => t.id === drag?.id);
-    const date = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-    return (0, jsx_runtime_1.jsxs)("div", { className: "shell", children: [(0, jsx_runtime_1.jsxs)("header", { className: "mast", children: [(0, jsx_runtime_1.jsxs)("div", { className: "brand", children: [(0, jsx_runtime_1.jsx)("span", { className: "brandmark", children: (0, jsx_runtime_1.jsx)(Icon, { name: "orbit", size: 28 }) }), "Orbite"] }), (0, jsx_runtime_1.jsx)("span", { className: "mast-divider" }), (0, jsx_runtime_1.jsx)("span", { className: "workspace", children: "Espace personnel" }), (0, jsx_runtime_1.jsxs)("button", { className: 'sound ' + (!sound ? 'muted' : ''), onClick: () => setSound(!sound), "aria-pressed": sound, children: [(0, jsx_runtime_1.jsx)(Icon, { name: sound ? 'sound' : 'mute', size: 16 }), sound ? 'Son activé' : 'Son coupé'] })] }), (0, jsx_runtime_1.jsxs)("main", { children: [(0, jsx_runtime_1.jsxs)("div", { className: "intro", children: [(0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsxs)("div", { className: "date", children: [(0, jsx_runtime_1.jsx)(Icon, { name: "calendar", size: 14 }), date] }), (0, jsx_runtime_1.jsx)("h1", { children: "Mon tableau" }), (0, jsx_runtime_1.jsxs)("p", { className: "summary", children: [tasks.length, " t\u00E2ches ", (0, jsx_runtime_1.jsx)("span", { children: "\u00B7" }), " ", count('working') + count('waiting'), " actives ", (0, jsx_runtime_1.jsx)("span", { children: "\u00B7" }), " ", count('done'), " termin\u00E9e", count('done') === 1 ? '' : 's'] })] }), (0, jsx_runtime_1.jsxs)("button", { className: "new", ref: addButton, onClick: () => open(null), children: [(0, jsx_runtime_1.jsx)(Icon, { name: "plus", size: 18 }), " Nouvelle t\u00E2che"] })] }), (0, jsx_runtime_1.jsxs)("div", { className: 'board ' + (folded ? 'folded' : '') + (drag ? ' dragging' : ''), children: [(0, jsx_runtime_1.jsxs)("section", { className: "panel ideas", "data-zone": "maybe", children: [(0, jsx_runtime_1.jsxs)("div", { className: "panel-head", children: [(0, jsx_runtime_1.jsx)("span", { className: "panel-icon", children: (0, jsx_runtime_1.jsx)(Icon, { name: "idea" }) }), (0, jsx_runtime_1.jsx)("h2", { children: "Maybe" }), (0, jsx_runtime_1.jsx)("span", { className: "count", children: count('maybe') }), (0, jsx_runtime_1.jsx)("button", { className: "tool", "aria-label": "Cr\u00E9er une t\u00E2che \u00E0 \u00E9valuer", onClick: () => open(null), children: (0, jsx_runtime_1.jsx)(Icon, { name: "plus", size: 17 }) })] }), (0, jsx_runtime_1.jsxs)("div", { className: "subhead", children: [(0, jsx_runtime_1.jsx)("i", { className: "dot" }), "\u00C0 \u00E9valuer"] }), field('maybe')] }), (0, jsx_runtime_1.jsxs)("section", { className: "panel active-panel", children: [(0, jsx_runtime_1.jsxs)("div", { className: "panel-head", children: [(0, jsx_runtime_1.jsx)("span", { className: "panel-icon", children: (0, jsx_runtime_1.jsx)(Icon, { name: "active" }) }), (0, jsx_runtime_1.jsx)("h2", { children: "Active" }), (0, jsx_runtime_1.jsx)("span", { className: "count", children: count('working') + count('waiting') })] }), (0, jsx_runtime_1.jsx)("div", { className: "active-fields", children: ['working', 'waiting'].map(s => (0, jsx_runtime_1.jsxs)("div", { className: 'lane ' + s, "data-zone": s, children: [(0, jsx_runtime_1.jsxs)("div", { className: "subhead", children: [(0, jsx_runtime_1.jsx)(Icon, { name: s === 'working' ? 'work' : 'wait', size: 14 }), names[s], (0, jsx_runtime_1.jsx)("span", { className: "lane-count", children: count(s) })] }), field(s)] }, s)) })] }), (0, jsx_runtime_1.jsxs)("section", { className: 'panel completed ' + (drag?.over === 'done' ? 'over' : ''), "data-zone": "done", children: [(0, jsx_runtime_1.jsxs)("div", { className: "panel-head", children: [(0, jsx_runtime_1.jsx)("span", { className: "panel-icon", children: (0, jsx_runtime_1.jsx)(Icon, { name: "done" }) }), (0, jsx_runtime_1.jsx)("h2", { children: "Done" }), (0, jsx_runtime_1.jsx)("span", { className: "count", children: count('done') }), (0, jsx_runtime_1.jsx)("button", { ref: foldButton, className: "tool", "aria-expanded": !folded, "aria-label": folded ? 'Déplier Done' : 'Replier Done', onClick: () => setFolded(v => !v), children: (0, jsx_runtime_1.jsx)(Icon, { name: "fold", size: 17 }) })] }), !folded && (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("div", { className: "subhead", children: [(0, jsx_runtime_1.jsx)("i", { className: "dot" }), "Termin\u00E9es"] }), field('done')] })] })] }), (0, jsx_runtime_1.jsxs)("footer", { children: [(0, jsx_runtime_1.jsxs)("div", { className: "legend", children: [(0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)(Icon, { name: "size", size: 16 }), "Taille ", (0, jsx_runtime_1.jsx)("b", { children: "=" }), " importance"] }), (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)(Icon, { name: "deadline", size: 16 }), "Contour rouge ", (0, jsx_runtime_1.jsx)("b", { children: "=" }), " \u00E9ch\u00E9ance proche"] })] }), (0, jsx_runtime_1.jsxs)("span", { className: "local", children: [(0, jsx_runtime_1.jsx)("i", {}), "Session locale"] })] })] }), drag && dragged && (0, jsx_runtime_1.jsx)("div", { className: "drag-ghost", style: { left: drag.x, top: drag.y, width: (0, model_1.diameter)(dragged.importance), height: (0, model_1.diameter)(dragged.importance), background: dragged.color }, children: dragged.title }), editing !== undefined && (0, jsx_runtime_1.jsx)(TaskDialog_1.default, { task: editing, onClose: () => close(), onSave: t => { apply(t); close(t); } }, editing?.id ?? 'new'), celebration && (0, jsx_runtime_1.jsxs)("div", { className: "celebration", role: "status", children: [(0, jsx_runtime_1.jsx)("span", { className: "burst", "aria-hidden": "true", children: Array.from({ length: 16 }, (_, i) => (0, jsx_runtime_1.jsx)("i", { style: { '--ray': i * 22.5 + 'deg', '--ink': ['#ef9f62', '#af94e2', '#7bc2a9'][i % 3] } }, i)) }), (0, jsx_runtime_1.jsx)(Icon, { name: "spark", size: 25 }), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsxs)("strong", { children: [celebration.title, " \u00B7 termin\u00E9e !"] }), (0, jsx_runtime_1.jsx)("p", { children: "Prends un instant pour savourer cette r\u00E9ussite." })] }), (0, jsx_runtime_1.jsx)("button", { "aria-label": "Fermer la c\u00E9l\u00E9bration", onClick: () => setCelebration(null), children: (0, jsx_runtime_1.jsx)(Icon, { name: "close", size: 16 }) })] }, celebration.key)] });
+    const field = (s) => (0, jsx_runtime_1.jsx)(Field, { status: s, tasks: byStatus(s), now: now, drag: drag, saved: layouts[s], onStart: start, onOpen: open, onDoubleOpen: task => { if (!suppressClick.current)
+            open(task); } });
+    const dragged = drag?.task;
+    const date = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+    return (0, jsx_runtime_1.jsxs)("div", { className: "shell", children: [(0, jsx_runtime_1.jsxs)("header", { className: "mast", children: [(0, jsx_runtime_1.jsxs)("div", { className: "brand", children: [(0, jsx_runtime_1.jsx)("span", { className: "brandmark", children: (0, jsx_runtime_1.jsx)(Icon, { name: "orbit", size: 28 }) }), "Orbite"] }), (0, jsx_runtime_1.jsx)("span", { className: "mast-divider" }), (0, jsx_runtime_1.jsx)("span", { className: "workspace", children: "Personal workspace" }), (0, jsx_runtime_1.jsxs)("button", { className: 'sound ' + (!sound ? 'muted' : ''), onClick: () => setSound(!sound), "aria-pressed": sound, children: [(0, jsx_runtime_1.jsx)(Icon, { name: sound ? 'sound' : 'mute', size: 16 }), sound ? 'Sound on' : 'Sound off'] })] }), (0, jsx_runtime_1.jsxs)("main", { children: [(0, jsx_runtime_1.jsxs)("div", { className: "intro", children: [(0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsxs)("div", { className: "date", children: [(0, jsx_runtime_1.jsx)(Icon, { name: "calendar", size: 14 }), date] }), (0, jsx_runtime_1.jsxs)("p", { className: "summary", children: [tasks.length, " ", tasks.length === 1 ? 'task' : 'tasks', " ", (0, jsx_runtime_1.jsx)("span", { children: "\u00B7" }), " ", count('working') + count('waiting'), " active ", (0, jsx_runtime_1.jsx)("span", { children: "\u00B7" }), " ", count('done'), " completed"] })] }), (0, jsx_runtime_1.jsxs)("button", { className: "new", ref: addButton, onClick: () => open(null), children: [(0, jsx_runtime_1.jsx)(Icon, { name: "plus", size: 18 }), " New task"] })] }), (0, jsx_runtime_1.jsxs)("div", { className: 'board ' + (folded ? 'folded' : '') + (ideasFolded ? ' ideas-folded' : '') + (drag ? ' dragging' : ''), children: [(0, jsx_runtime_1.jsxs)("section", { className: 'panel ideas ' + (drag?.over === 'maybe' ? 'over' : ''), "data-zone": "maybe", id: "maybe-panel", children: [(0, jsx_runtime_1.jsxs)("div", { className: "panel-head", children: [(0, jsx_runtime_1.jsx)("span", { className: "panel-icon", children: (0, jsx_runtime_1.jsx)(Icon, { name: "idea" }) }), (0, jsx_runtime_1.jsx)("h2", { children: "Maybe/New" }), (0, jsx_runtime_1.jsx)("span", { className: "count", children: count('maybe') }), !ideasFolded && (0, jsx_runtime_1.jsx)("button", { className: "tool", "aria-label": "Add a task to Maybe/New", onClick: () => open(null), children: (0, jsx_runtime_1.jsx)(Icon, { name: "plus", size: 17 }) }), (0, jsx_runtime_1.jsx)("button", { ref: ideasButton, className: "tool ideas-toggle", "aria-expanded": !ideasFolded, "aria-label": ideasFolded ? 'Expand Maybe/New' : 'Collapse Maybe/New', onClick: () => setIdeasFolded(v => !v), children: (0, jsx_runtime_1.jsx)(Icon, { name: "fold", size: 17 }) })] }), !ideasFolded && (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("div", { className: "subhead", children: [(0, jsx_runtime_1.jsx)("i", { className: "dot" }), "To evaluate"] }), field('maybe')] })] }), (0, jsx_runtime_1.jsxs)("section", { className: "panel active-panel", children: [(0, jsx_runtime_1.jsxs)("div", { className: "panel-head", children: [(0, jsx_runtime_1.jsx)("span", { className: "panel-icon", children: (0, jsx_runtime_1.jsx)(Icon, { name: "active" }) }), (0, jsx_runtime_1.jsx)("h2", { children: "Active" }), (0, jsx_runtime_1.jsx)("span", { className: "count", children: count('working') + count('waiting') }), (0, jsx_runtime_1.jsx)("button", { className: "tool", type: "button", title: sideAction, "aria-label": sideAction, "aria-controls": "maybe-panel completed-panel", "aria-expanded": sidesVisible, onClick: toggleSides, children: (0, jsx_runtime_1.jsx)(Icon, { name: sidesVisible ? 'collapseSides' : 'expandSides', size: 18 }) })] }), (0, jsx_runtime_1.jsx)("div", { className: "active-fields", children: ['working', 'waiting'].map(s => (0, jsx_runtime_1.jsxs)("div", { className: 'lane ' + s, "data-zone": s, children: [(0, jsx_runtime_1.jsxs)("div", { className: "subhead", children: [(0, jsx_runtime_1.jsx)(Icon, { name: s === 'working' ? 'work' : 'wait', size: 14 }), names[s], (0, jsx_runtime_1.jsx)("span", { className: "lane-count", children: count(s) })] }), field(s)] }, s)) })] }), (0, jsx_runtime_1.jsxs)("section", { className: 'panel completed ' + (drag?.over === 'done' ? 'over' : ''), "data-zone": "done", id: "completed-panel", children: [(0, jsx_runtime_1.jsxs)("div", { className: "panel-head", children: [(0, jsx_runtime_1.jsx)("span", { className: "panel-icon", children: (0, jsx_runtime_1.jsx)(Icon, { name: "done" }) }), (0, jsx_runtime_1.jsx)("h2", { children: "Completed" }), (0, jsx_runtime_1.jsx)("span", { className: "count", children: count('done') }), (0, jsx_runtime_1.jsx)("button", { ref: foldButton, className: "tool", "aria-expanded": !folded, "aria-label": folded ? 'Expand Completed' : 'Collapse Completed', onClick: () => setFolded(v => !v), children: (0, jsx_runtime_1.jsx)(Icon, { name: "fold", size: 17 }) })] }), !folded && (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("div", { className: "subhead", children: [(0, jsx_runtime_1.jsx)("i", { className: "dot" }), "Finished"] }), field('done')] })] })] }), (0, jsx_runtime_1.jsxs)("footer", { children: [(0, jsx_runtime_1.jsxs)("div", { className: "legend", children: [(0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)(Icon, { name: "size", size: 16 }), "Size ", (0, jsx_runtime_1.jsx)("b", { children: "=" }), " importance"] }), (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)(Icon, { name: "deadline", size: 16 }), "Red outline ", (0, jsx_runtime_1.jsx)("b", { children: "=" }), " deadline approaching"] })] }), (0, jsx_runtime_1.jsxs)("span", { className: "local", children: [(0, jsx_runtime_1.jsx)("i", {}), "Local session"] })] })] }), drag && dragged && !drag.layout && (0, jsx_runtime_1.jsx)("div", { className: "drag-ghost", style: { left: drag.x, top: drag.y, width: (0, model_1.diameter)(dragged.importance), height: (0, model_1.diameter)(dragged.importance), background: dragged.color }, children: dragged.title }), editing !== undefined && (0, jsx_runtime_1.jsx)(TaskDialog_1.default, { task: editing, onClose: () => close(), onSave: t => { apply(t); close(t); } }, editing?.id ?? 'new'), celebration && (0, jsx_runtime_1.jsxs)("div", { className: "celebration", role: "status", children: [(0, jsx_runtime_1.jsx)("span", { className: "burst", "aria-hidden": "true", children: Array.from({ length: 16 }, (_, i) => (0, jsx_runtime_1.jsx)("i", { style: { '--ray': i * 22.5 + 'deg', '--ink': ['#ef9f62', '#af94e2', '#7bc2a9'][i % 3] } }, i)) }), (0, jsx_runtime_1.jsx)(Icon, { name: "spark", size: 25 }), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsxs)("strong", { children: [celebration.title, " \u00B7 Completed!"] }), (0, jsx_runtime_1.jsx)("p", { children: "Take a moment to enjoy this accomplishment." })] }), (0, jsx_runtime_1.jsx)("button", { "aria-label": "Dismiss celebration", onClick: () => setCelebration(null), children: (0, jsx_runtime_1.jsx)(Icon, { name: "close", size: 16 }) })] }, celebration.key)] });
 }
 (0, client_1.createRoot)(document.getElementById('root')).render((0, jsx_runtime_1.jsx)(App, {}));
 

@@ -18,7 +18,7 @@ const hour = 60 * 60 * 1000
 const day = 24 * hour
 
 export function age(task: Task, now: number): string {
-  return `${Math.max(0, Math.floor((now - task.createdAt) / day))} j`
+  return `${Math.max(0, Math.floor((now - task.createdAt) / day))}d`
 }
 
 export function diameter(importance: number): number {
@@ -33,15 +33,15 @@ export function urgency(task: Task, now: number): { level: number; label: string
   }
   const remaining = task.deadline - now
   if (remaining <= 0) {
-    return { level: 1, label: remaining === 0 ? 'à échéance' : 'en retard' }
+    return { level: 1, label: remaining === 0 ? 'Due now' : 'Overdue' }
   }
   const interval = task.deadline - task.createdAt
   if (remaining * 10 > interval) return { level: 0, label: '' }
 
   const level = 1 - 0.7 * (remaining * 10 / interval)
-  if (remaining >= day) return { level, label: `dans ${Math.ceil(remaining / day)} j` }
-  if (remaining >= hour) return { level, label: `dans ${Math.ceil(remaining / hour)} h` }
-  return { level, label: `dans ${Math.ceil(remaining / 60000)} min` }
+  if (remaining >= day) return { level, label: `Due in ${Math.ceil(remaining / day)}d` }
+  if (remaining >= hour) return { level, label: `Due in ${Math.ceil(remaining / hour)} h` }
+  return { level, label: `Due in ${Math.ceil(remaining / 60000)} min` }
 }
 
 interface Example {

@@ -4,13 +4,13 @@ import type { Status, Task } from './model'
 import { palette } from './model'
 import './dialog.css'
 
-const colorNames = ['Lavande', 'Menthe', 'Pêche', 'Ciel', 'Sable', 'Rose']
+const colorNames = ['Lavender', 'Mint', 'Peach', 'Sky blue', 'Sand', 'Pink']
 
 const statusOptions: [Status, string][] = [
-  ['maybe', 'En réflexion'],
-  ['working', 'En cours'],
-  ['waiting', 'En attente'],
-  ['done', 'Terminé'],
+  ['maybe', 'Maybe/New'],
+  ['working', 'Working'],
+  ['waiting', 'Waiting'],
+  ['done', 'Completed'],
 ]
 
 function newTask(): Task {
@@ -80,8 +80,13 @@ export default function TaskDialog({ task, onSave, onClose }: Props) {
   function save(event: FormEvent) {
     event.preventDefault()
     if (!draft.title.trim()) {
-      setError('Donne un titre à la tâche.')
+      setError('Enter a task title.')
       titleRef.current?.focus()
+      return
+    }
+    if (deadlineRef.current?.validity.badInput) {
+      setError('Enter a complete date and time.')
+      deadlineRef.current.focus()
       return
     }
     const createdAt = task?.createdAt ?? Date.now()
@@ -90,7 +95,7 @@ export default function TaskDialog({ task, onSave, onClose }: Props) {
       ? task?.deadline ?? null
       : deadline ? new Date(deadline).getTime() : null
     if (deadlineAt !== null && (!Number.isFinite(deadlineAt) || deadlineAt <= createdAt)) {
-      setError('Choisis une échéance postérieure à la création de la tâche.')
+      setError('Choose a deadline after the task’s creation time.')
       deadlineRef.current?.focus()
       return
     }
@@ -111,17 +116,17 @@ export default function TaskDialog({ task, onSave, onClose }: Props) {
       aria-labelledby="task-dialog-heading"
       onCancel={event => { event.preventDefault(); onClose() }}
     >
-      <form onSubmit={save} onChange={() => { if (error) setError('') }}>
+      <form noValidate onSubmit={save} onChange={() => { if (error) setError('') }}>
         <header className="td-header">
           <div>
-            <h2 id="task-dialog-heading">{task ? 'Modifier la tâche' : 'Nouvelle tâche'}</h2>
-            {task && <p>Créée le {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' }).format(task.createdAt)}</p>}
+            <h2 id="task-dialog-heading">{task ? 'Edit task' : 'New task'}</h2>
+            {task && <p>Created on {new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' }).format(task.createdAt)}</p>}
           </div>
-          <button className="td-icon" type="button" aria-label="Fermer la fiche" onClick={onClose}>×</button>
+          <button className="td-icon" type="button" aria-label="Close task editor" onClick={onClose}>×</button>
         </header>
         <div className="td-body">
           <label className="td-field">
-            <span>Titre</span>
+            <span>Title</span>
             <input ref={titleRef} required value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} />
           </label>
           <label className="td-field">
@@ -129,28 +134,28 @@ export default function TaskDialog({ task, onSave, onClose }: Props) {
             <textarea rows={2} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} />
           </label>
           <fieldset className="td-steps">
-            <legend>Étapes</legend>
+            <legend>Steps</legend>
             {draft.steps.map((step, i) => (
               <div className="td-step" key={step.id}>
-                <input type="checkbox" checked={step.done} aria-label={`Étape ${i + 1} terminée`} onChange={e => changeStep(step.id, { done: e.target.checked })} />
-                <input type="text" className={step.done ? 'td-checked' : ''} aria-label={`Libellé de l’étape ${i + 1}`} value={step.label}
+                <input type="checkbox" checked={step.done} aria-label={`Step ${i + 1} complete`} onChange={e => changeStep(step.id, { done: e.target.checked })} />
+                <input type="text" className={step.done ? 'td-checked' : ''} aria-label={`Step ${i + 1} label`} value={step.label}
                   ref={node => { if (node) stepInputs.current.set(step.id, node); else stepInputs.current.delete(step.id) }}
                   onChange={e => changeStep(step.id, { label: e.target.value })} />
-                <button className="td-icon" type="button" aria-label={`Retirer l’étape ${i + 1}`}
+                <button className="td-icon" type="button" aria-label={`Remove step ${i + 1}`}
                   onClick={() => setDraft({ ...draft, steps: draft.steps.filter(s => s.id !== step.id) })}>×</button>
               </div>
             ))}
-            <button className="td-add" type="button" onClick={addStep}><span aria-hidden="true">+</span> Ajouter une étape</button>
+            <button className="td-add" type="button" onClick={addStep}><span aria-hidden="true">+</span> Add a step</button>
           </fieldset>
           <div className="td-pair">
             <label className="td-field">
-              <span>État</span>
+              <span>Status</span>
               <select disabled={!task} value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value as Status })}>
                 {statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </label>
             <label className="td-field">
-              <span>Échéance</span>
+              <span>Deadline</span>
               <input ref={deadlineRef} type="datetime-local" value={deadline} onChange={e => setDeadline(e.target.value)} />
             </label>
           </div>
@@ -159,7 +164,7 @@ export default function TaskDialog({ task, onSave, onClose }: Props) {
             <input type="range" min="0" max="100" value={draft.importance} onChange={e => setDraft({ ...draft, importance: Number(e.target.value) })} />
           </label>
           <fieldset>
-            <legend>Couleur de la bulle</legend>
+            <legend>Bubble color</legend>
             <div className="td-palette">
               {palette.map((color, index) => (
                 <label key={color} title={colorNames[index]}>
@@ -172,8 +177,8 @@ export default function TaskDialog({ task, onSave, onClose }: Props) {
           {error && <p className="td-error" role="alert">{error}</p>}
         </div>
         <footer className="td-actions">
-          <button className="td-cancel" type="button" onClick={onClose}>Annuler</button>
-          <button className="td-save" type="submit">{task ? 'Enregistrer' : 'Créer la tâche'}</button>
+          <button className="td-cancel" type="button" onClick={onClose}>Cancel</button>
+          <button className="td-save" type="submit">{task ? 'Save changes' : 'Create task'}</button>
         </footer>
       </form>
     </dialog>
