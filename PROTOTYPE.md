@@ -51,11 +51,25 @@ Par exemple, une tâche créée à 9 h et due à 19 h entre en alerte à 18 h pr
 
 ## Implémentation technique proposée
 
-- **React, TypeScript et Vite** pour une application web servie localement. Les tâches résident dans l’état React en mémoire. Recharger la page réinitialise la session. Le prototype ne nécessite ni base de données ni service distant.
+- **React, TypeScript et Vite** pour une application web locale, également disponible dans le fichier autonome `Orbite.html`. Les tâches sont enregistrées explicitement dans un fichier JSON ; aucun service distant ni base de données n’est nécessaire.
 - **HTML et CSS** pour le tableau, les bulles et leur animation. Chaque bulle est un bouton accessible au clavier. La fiche permet d’effectuer les mêmes changements d’état que le glisser-déposer. À sa fermeture, le focus revient à la tâche ou au bandeau *Done* si la tâche y est masquée.
 - **Événements de pointeur** pour gérer le clic et le déplacement au trackpad ou à la souris. La fiche et le dépôt utilisent la même fonction de changement d’état pour déclencher les mêmes effets une seule fois.
 - **Calculs séparés de l’affichage** pour déduire la surface, l’ancienneté et l’alerte à partir des données de la tâche et de l’heure courante. Cela permet de vérifier les seuils avec une heure fixe.
 
 ## Essai sur le laptop
+
+### Enregistrement des tâches
+
+Lancer l’application avec `Lancer Orbite.command`. Le lanceur démarre un service Python local sur `127.0.0.1:48173` puis ouvre la fenêtre dédiée Chrome. Python 3 est nécessaire. Le service reste disponible après la fermeture de la fenêtre et est réutilisé au prochain lancement.
+
+Au démarrage, Orbite charge automatiquement `Orbite-tasks.json` dans le dossier de l’application. Si le fichier est absent, un tableau vide est créé. Chaque modification de tâche est enregistrée automatiquement (environ une demi-seconde après la modification). Le pied de page indique la progression. Les boutons Open, Save et Save as ont été retirés.
+
+Les écritures remplacent le fichier de façon atomique ; la version précédente est conservée dans `Orbite-tasks.json.bak`. Les écritures sont sérialisées et un conflit avec une autre fenêtre ou une modification externe bloque la sauvegarde pour éviter de l’écraser. Une erreur de lecture ne remplace jamais le fichier par un tableau vide. Une erreur de sauvegarde est affichée et les tentatives reprennent automatiquement. Fermer pendant une sauvegarde non terminée déclenche un avertissement.
+
+Tous les champs des tâches sont enregistrés ; les positions des bulles et les préférences d’affichage restent propres à la session. Ouvrir directement `Orbite.html` affiche une invitation à utiliser le lanceur.
+
+### Vérifications
+
+`npm test` vérifie le format JSON et les données invalides (Node 22.6 ou supérieur). `npm run build:portable` vérifie TypeScript et régénère `Orbite.html`.
 
 Préparer un jeu de démonstration avec environ quinze tâches actives, une idée ancienne sans échéance, une tâche proche du seuil de 10 % et une tâche en retard. Vérifier qu’on peut repérer la prochaine action en quelques secondes et saisir sa bulle du premier coup. Essayer ensuite de déposer une tâche *Maybe* sur *Done* repliée, de la rouvrir depuis sa fiche et de la terminer à nouveau. Le compteur, les étapes cochées et la célébration doivent suivre chacun de ces gestes de façon cohérente.

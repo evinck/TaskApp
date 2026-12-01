@@ -1,8 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import TaskDialog from './TaskDialog';
-import { age, diameter, makeDemo, urgency, type Status, type Task } from './model';
+import { age, diameter, urgency, type Status, type Task } from './model';
 import { playTransition } from './effects';
+import { useTaskFile } from './useTaskFile';
 import './style.css';
 
 const paths = {
@@ -147,7 +148,7 @@ function Field({status,tasks,now,drag,saved,onOpen,onDoubleOpen,onStart}:FieldPr
 
 const names:Record<Status,string>={maybe:'To evaluate',working:'Working',waiting:'Waiting',done:'Finished'};
 function App(){
-  const [tasks,setTasks]=useState(()=>makeDemo(Date.now()));
+  const [tasks,setTasks]=useState<Task[]>([]);
   const [now,setNow]=useState(Date.now);
   const [editing,setEditing]=useState<Task|null|undefined>(undefined);
   const [sound,setSound]=useState(true), [folded,setFolded]=useState(false);
@@ -161,6 +162,10 @@ function App(){
   const ideasButton=useRef<HTMLButtonElement>(null);
   const [drag,setDrag]=useState<Drag|null>(null);
   const [layouts,setLayouts]=useState<Partial<Record<Status,Saved>>>({});
+  const taskFile=useTaskFile(tasks,loaded=>{
+    cleanupDrag.current();
+    setTasks(loaded);setLayouts({});setEditing(undefined);setCelebration(null);setNow(Date.now());
+  });
   const [celebration,setCelebration]=useState<{title:string;key:number}|null>(null);
   const suppressClick=useRef(false);
   const cleanupDrag=useRef<()=>void>(()=>{});
@@ -254,8 +259,11 @@ function App(){
   return <div className="shell">
     <header className="mast"><div className="brand"><span className="brandmark"><Icon name="orbit" size={28}/></span>Orbite</div><span className="mast-divider"/><span className="workspace">Personal workspace</span>
       <button className={'sound '+(!sound?'muted':'')} onClick={()=>setSound(!sound)} aria-pressed={sound}><Icon name={sound?'sound':'mute'} size={16}/>{sound?'Sound on':'Sound off'}</button>
+
     </header>
     <main>
+      {taskFile.error && <div className="file-error" role="alert">{taskFile.error}</div>}
+      <div ref={element=>element?.toggleAttribute('inert', !taskFile.ready)} aria-busy={!taskFile.ready}>
       <div className="intro"><div><div className="date"><Icon name="calendar" size={14}/>{date}</div><p className="summary">{tasks.length} {tasks.length===1?'task':'tasks'} <span>·</span> {count('working')+count('waiting')} active <span>·</span> {count('done')} completed</p></div>
         <button className="new" ref={addButton} onClick={()=>open(null)}><Icon name="plus" size={18}/> New task</button>
       </div>
@@ -272,7 +280,8 @@ function App(){
         <section className={'panel completed '+(drag?.over==='done'?'over':'')} data-zone="done" id="completed-panel"><div className="panel-head"><span className="panel-icon"><Icon name="done"/></span><h2>Completed</h2><span className="count">{count('done')}</span><button ref={foldButton} className="tool" aria-expanded={!folded} aria-label={folded?'Expand Completed':'Collapse Completed'} onClick={()=>setFolded(v=>!v)}><Icon name="fold" size={17}/></button></div>
         {!folded && <><div className="subhead"><i className="dot"/>Finished</div>{field('done')}</>}</section>
       </div>
-      <footer><div className="legend"><span><Icon name="size" size={16}/>Size <b>=</b> importance</span><span><Icon name="deadline" size={16}/>Red outline <b>=</b> deadline approaching</span></div><span className="local"><i/>Local session</span></footer>
+      <footer><div className="legend"><span><Icon name="size" size={16}/>Size <b>=</b> importance</span><span><Icon name="deadline" size={16}/>Red outline <b>=</b> deadline approaching</span></div><span className={'local '+(taskFile.dirty?'unsaved':'')} role="status"><i/>{taskFile.status}</span></footer>
+      </div>
     </main>
     {drag && dragged && !drag.layout && <div className="drag-ghost" style={{left:drag.x,top:drag.y,width:diameter(dragged.importance),height:diameter(dragged.importance),background:dragged.color}}>{dragged.title}</div>}
     {editing!==undefined && <TaskDialog key={editing?.id??'new'} task={editing} onClose={()=>close()} onSave={t=>{apply(t);close(t);}}/>}

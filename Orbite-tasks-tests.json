@@ -1,0 +1,275 @@
+{
+  "app": "Orbite",
+  "version": 1,
+  "tasks": [
+    {
+      "id": "demo-maybe-1",
+      "title": "Carnet de studio",
+      "description": "Imaginer un carnet pour partager les coulisses du studio.",
+      "steps": [],
+      "importance": 78,
+      "createdAt": 1793131360413,
+      "deadline": null,
+      "status": "maybe",
+      "color": "#baaddf"
+    },
+    {
+      "id": "demo-maybe-2",
+      "title": "Série d’affiches",
+      "description": "Explorer un format d’affiche pour les rencontres du jeudi.",
+      "steps": [],
+      "importance": 45,
+      "createdAt": 1795204960413,
+      "deadline": null,
+      "status": "maybe",
+      "color": "#a5cfbc"
+    },
+    {
+      "id": "demo-maybe-3",
+      "title": "Atelier couleur",
+      "description": "Préparer une idée d’atelier sur les accords de couleurs.",
+      "steps": [],
+      "importance": 55,
+      "createdAt": 1795464160413,
+      "deadline": null,
+      "status": "maybe",
+      "color": "#e6bda9"
+    },
+    {
+      "id": "demo-maybe-4",
+      "title": "Veille typo",
+      "description": "Rassembler des caractères à essayer sur les prochains projets.",
+      "steps": [],
+      "importance": 14,
+      "createdAt": 1795636960413,
+      "deadline": null,
+      "status": "maybe",
+      "color": "#a9c8df"
+    },
+    {
+      "id": "demo-working-1",
+      "title": "Identité visuelle",
+      "description": "Développer la piste retenue pour la nouvelle identité du studio.",
+      "steps": [
+        {
+          "id": "demo-working-1-step-0",
+          "label": "Réunir les références",
+          "done": true
+        },
+        {
+          "id": "demo-working-1-step-1",
+          "label": "Décliner le logotype",
+          "done": false
+        },
+        {
+          "id": "demo-working-1-step-2",
+          "label": "Préparer la présentation",
+          "done": false
+        }
+      ],
+      "importance": 96,
+      "createdAt": 1795032160413,
+      "deadline": null,
+      "status": "working",
+      "color": "#baaddf"
+    },
+    {
+      "id": "demo-working-2",
+      "title": "Maquette web",
+      "description": "Finaliser la maquette de la page d’accueil avant la revue.",
+      "steps": [],
+      "importance": 84,
+      "createdAt": 1795690960413,
+      "deadline": 1795726960413,
+      "status": "working",
+      "color": "#a5cfbc"
+    },
+    {
+      "id": "demo-working-3",
+      "title": "Palette été",
+      "description": "Sélectionner les accords pour la collection d’été.",
+      "steps": [],
+      "importance": 35,
+      "createdAt": 1795464160413,
+      "deadline": null,
+      "status": "working",
+      "color": "#e3d39a"
+    },
+    {
+      "id": "demo-working-4",
+      "title": "Planche photo",
+      "description": "Choisir les images à montrer à la direction artistique.",
+      "steps": [],
+      "importance": 51,
+      "createdAt": 1795377760413,
+      "deadline": 1795982560413,
+      "status": "working",
+      "color": "#a9c8df"
+    },
+    {
+      "id": "demo-working-5",
+      "title": "Texte d’accueil",
+      "description": "Rédiger les deux paragraphes de la page d’accueil.",
+      "steps": [],
+      "importance": 41,
+      "createdAt": 1795550560413,
+      "deadline": null,
+      "status": "working",
+      "color": "#e6bda9"
+    },
+    {
+      "id": "demo-working-6",
+      "title": "Pictos",
+      "description": "Dessiner les pictogrammes des rubriques du site.",
+      "steps": [],
+      "importance": 16,
+      "createdAt": 1795636960413,
+      "deadline": null,
+      "status": "working",
+      "color": "#d8b4ca"
+    },
+    {
+      "id": "demo-working-7",
+      "title": "Tests papier",
+      "description": "Comparer les épreuves sur trois papiers différents.",
+      "steps": [],
+      "importance": 24,
+      "createdAt": 1795550560413,
+      "deadline": null,
+      "status": "working",
+      "color": "#a5cfbc"
+    },
+    {
+      "id": "demo-working-8",
+      "title": "Guide de style",
+      "description": "Documenter les usages du logo, des couleurs et des caractères.",
+      "steps": [],
+      "importance": 73,
+      "createdAt": 1795204960413,
+      "deadline": null,
+      "status": "working",
+      "color": "#baaddf"
+    },
+    {
+      "id": "demo-waiting-1",
+      "title": "Retour client",
+      "description": "Attendre les retours sur la présentation et relancer le contact.",
+      "steps": [
+        {
+          "id": "demo-waiting-1-step-0",
+          "label": "Envoyer la présentation",
+          "done": true
+        },
+        {
+          "id": "demo-waiting-1-step-1",
+          "label": "Recueillir les retours",
+          "done": false
+        }
+      ],
+      "importance": 81,
+      "createdAt": 1795291360413,
+      "deadline": 1795708960413,
+      "status": "waiting",
+      "color": "#e6bda9"
+    },
+    {
+      "id": "demo-waiting-2",
+      "title": "Devis imprimeur",
+      "description": "Recevoir le chiffrage pour les cartes de visite.",
+      "steps": [],
+      "importance": 60,
+      "createdAt": 1795377760413,
+      "deadline": 1795896160413,
+      "status": "waiting",
+      "color": "#e3d39a"
+    },
+    {
+      "id": "demo-waiting-3",
+      "title": "Photos produit",
+      "description": "Attendre les visuels en haute résolution du photographe.",
+      "steps": [],
+      "importance": 66,
+      "createdAt": 1795464160413,
+      "deadline": null,
+      "status": "waiting",
+      "color": "#a9c8df"
+    },
+    {
+      "id": "demo-waiting-4",
+      "title": "Accord typo",
+      "description": "Recevoir la validation de la licence de la fonderie.",
+      "steps": [],
+      "importance": 25,
+      "createdAt": 1795550560413,
+      "deadline": null,
+      "status": "waiting",
+      "color": "#baaddf"
+    },
+    {
+      "id": "demo-waiting-5",
+      "title": "Brief édito",
+      "description": "Obtenir les précisions de l’équipe éditoriale.",
+      "steps": [],
+      "importance": 33,
+      "createdAt": 1795636960413,
+      "deadline": null,
+      "status": "waiting",
+      "color": "#d8b4ca"
+    },
+    {
+      "id": "demo-waiting-6",
+      "title": "Échantillons",
+      "description": "Réceptionner le nuancier et les échantillons de papier.",
+      "steps": [],
+      "importance": 43,
+      "createdAt": 1795377760413,
+      "deadline": null,
+      "status": "waiting",
+      "color": "#a5cfbc"
+    },
+    {
+      "id": "demo-waiting-7",
+      "title": "Bon à tirer",
+      "description": "Attendre le bon à tirer signé avant impression.",
+      "steps": [],
+      "importance": 57,
+      "createdAt": 1795550560413,
+      "deadline": null,
+      "status": "waiting",
+      "color": "#e6bda9"
+    },
+    {
+      "id": "demo-done-1",
+      "title": "Brief créatif",
+      "description": "Cadrer le projet avec l’équipe.",
+      "steps": [
+        {
+          "id": "demo-done-1-step-0",
+          "label": "Poser les objectifs",
+          "done": true
+        },
+        {
+          "id": "demo-done-1-step-1",
+          "label": "Valider le périmètre",
+          "done": true
+        }
+      ],
+      "importance": 56,
+      "createdAt": 1794859360413,
+      "deadline": null,
+      "status": "done",
+      "color": "#a5cfbc"
+    },
+    {
+      "id": "demo-done-2",
+      "title": "Moodboard",
+      "description": "Présenter les références graphiques retenues.",
+      "steps": [],
+      "importance": 38,
+      "createdAt": 1795118560413,
+      "deadline": null,
+      "status": "done",
+      "color": "#d8b4ca"
+    }
+  ]
+}
